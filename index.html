@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f766e">
+<title>Phantom Load Hunt</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fffdf7;color:#111827;font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+#bar{position:sticky;top:0;height:7px;background:#e2e8f0;z-index:50}
+#fill{height:100%;width:0%;background:linear-gradient(90deg,#0f766e,#1d4ed8);transition:width .3s}
+header{background:linear-gradient(160deg,#0f766e 0%,#155e75 55%,#1e3a8a 100%);color:#fff;padding:22px 16px 26px;border-radius:0 0 26px 26px}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.sub{margin:0;font-size:15.5px;opacity:.95}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.save{margin-top:12px;font-size:12.5px;opacity:.9;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#6ee7b7;box-shadow:0 0 0 3px rgba(110,231,183,.25)}
+.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(15,23,42,.07);border:1px solid #f1f5f9}
+.s1{border-top:6px solid #be123c}.s2{border-top:6px solid #b45309}.s3{border-top:6px solid #0f766e}.s4{border-top:6px solid #1d4ed8}.s5{border-top:6px solid #7c3aed}
+.num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;margin-bottom:8px}
+h2{font-size:19.5px;margin:0 0 4px;line-height:1.25}
+.lead{color:#4b5563;font-size:15.5px;margin:6px 0 12px}
+label.f{display:block;font-size:13px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.03em;margin:14px 0 5px}
+input[type=text],input[type=time],input[type=date],input[type=number],textarea{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:2px solid #e5e7eb;border-radius:12px;background:#f9fafb;color:#111827;appearance:none}
+input:focus,textarea:focus{outline:none;border-color:#0f766e;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;background:#f8fafc;border:2px solid #f1f5f9;border-radius:14px;padding:13px;margin:9px 0;font-size:15.5px;cursor:pointer}
+.opt input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:#0f766e}
+.opt.on{background:#ecfdf5;border-color:#6ee7b7}
+.opt.on.bad{background:#fef2f2;border-color:#fecaca}
+.opt.on.bad input{accent-color:#be123c}
+.box{border-radius:14px;padding:13px;margin:11px 0;font-size:15px}
+.good{background:#ecfdf5;border:1px solid #a7f3d0}.bad{background:#fef2f2;border:1px solid #fecaca}.warn{background:#fffbeb;border:1px solid #fde68a}
+.hint{background:#eff6ff;border-left:4px solid #1d4ed8;padding:12px;border-radius:0 12px 12px 0;font-size:14.5px;margin:12px 0}
+.circuit{display:grid;grid-template-columns:1fr 78px 78px;gap:7px;align-items:center;margin:8px 0}
+.circuit span{font-size:14.5px;font-weight:600}
+.circuit input{padding:10px 8px;font-size:15px;border-radius:10px;text-align:center}
+.pre{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere;margin:10px 0}
+button{width:100%;font:inherit;font-size:17px;font-weight:700;padding:16px;border-radius:14px;border:0;margin:9px 0;color:#fff;background:#1d4ed8;cursor:pointer}
+button.ghost{background:#f1f5f9;color:#334155;border:2px solid #e2e8f0}
+button.purple{background:#7c3aed}
+button:active{transform:scale(.99)}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl td,.tbl th{padding:9px 6px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top}
+.tbl th{font-size:11.5px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+ul.ticks{list-style:none;padding:0;margin:8px 0}
+ul.ticks li{background:#f8fafc;border-radius:12px;padding:11px 12px 11px 38px;margin:7px 0;position:relative;font-size:15px}
+ul.ticks li:before{content:"\2713";position:absolute;left:12px;top:8px;color:#0f766e;font-weight:800}
+footer{text-align:center;color:#9ca3af;font-size:12.5px;padding:18px 16px 34px;line-height:1.5}
+</style></head><body>
+<div id="bar"><div id="fill" style="width: 0%;"></div></div>
+<header><div class="wrap">
+<h1>Phantom Load Hunt</h1>
+<p class="sub">Tap, don't write. Everything saves on this phone automatically.</p>
+<div class="save"><span class="dot"></span><span id="status">Ready</span></div>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+<h2>My details</h2>
+<p class="lead">Type these once. They stay on this device and are only used to fill the email.</p>
+<label class="f" for="k_name">Your name</label>
+<input id="k_name" data-k="name" type="text" placeholder="First and last name" autocomplete="name">
+<label class="f" for="k_acct">Octopus account number</label>
+<input id="k_acct" data-k="acct" type="text" placeholder="A-XXXXXXXX" autocapitalize="characters">
+<label class="f" for="k_meter">Meter serial</label>
+<input id="k_meter" data-k="meter" type="text" placeholder="From the meter label">
+<label class="f" for="k_addr">Property address</label>
+<input id="k_addr" data-k="addr" type="text" placeholder="Flat / number, street, postcode">
+</div>
+
+<div class="card s1">
+<div class="num" style="background:#be123c">1</div>
+<h2>The Big Switch-Off Test</h2>
+<p class="lead">Flick the <b>main switch</b> on your consumer unit to OFF for one hour. Note the times now, then fill in the result 24 to 48 hours later.</p>
+<label class="f" for="a_date">Date of test</label>
+<input id="a_date" data-k="off_date" type="date">
+<div class="row2">
+<div><label class="f" for="a_start">Switched OFF at</label><input id="a_start" data-k="off_start" type="time"></div>
+<div><label class="f" for="a_end">Back ON at</label><input id="a_end" data-k="off_end" type="time"></div>
+</div>
+<label class="f">What did the readings show?</label>
+<label class="opt" id="optZero"><input type="radio" name="res" data-k="result_kind" value="zero"><span><b>They dropped to 0.00</b><br><span style="font-size:14px;color:#6b7280">The load is inside my flat</span></span></label>
+<label class="opt" id="optSame"><input type="radio" name="res" data-k="result_kind" value="same"><span><b>Still drawing power</b><br><span style="font-size:14px;color:#6b7280">Roughly the same as before</span></span></label>
+<label class="f" for="a_kwh">kWh per half hour during the test (optional)</label>
+<input id="a_kwh" data-k="off_kwh" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 0.00">
+<label class="opt"><input type="checkbox" data-k="off_photo"><span><b>I photographed the switch in the OFF position</b></span></label>
+<label class="f" for="a_notes">Notes</label>
+<textarea id="a_notes" data-k="off_notes" placeholder="Anything odd you noticed"></textarea>
+<div class="box good"><b>Readings 0.00</b> → inside your flat. Go to Step 2.</div>
+<div class="box bad"><b>No change</b> → not your appliances. Screenshot it and jump to Step 5.</div>
+</div>
+
+<div class="card s2">
+<div class="num" style="background:#b45309">2</div>
+<h2>One circuit at a time</h2>
+<p class="lead">Switch off a single breaker for 45 minutes, then check that day's total. The circuit that removes about 15 to 20 kWh is your culprit.</p>
+<div class="circuit"><span>Circuit</span><span style="font-size:11px;color:#6b7280;text-align:center">Day kWh</span><span style="font-size:11px;color:#6b7280;text-align:center">Off at</span></div>
+<div class="circuit"><span>Water heating</span><input type="number" step="0.1" inputmode="decimal" data-k="c_water_kwh" placeholder="-"><input type="time" data-k="c_water_t"></div>
+<div class="circuit"><span>Heating / underfloor</span><input type="number" step="0.1" inputmode="decimal" data-k="c_heat_kwh" placeholder="-"><input type="time" data-k="c_heat_t"></div>
+<div class="circuit"><span>Sockets (kitchen)</span><input type="number" step="0.1" inputmode="decimal" data-k="c_kit_kwh" placeholder="-"><input type="time" data-k="c_kit_t"></div>
+<div class="circuit"><span>Sockets (other)</span><input type="number" step="0.1" inputmode="decimal" data-k="c_rest_kwh" placeholder="-"><input type="time" data-k="c_rest_t"></div>
+<div class="circuit"><span>Air con / cooling</span><input type="number" step="0.1" inputmode="decimal" data-k="c_ac_kwh" placeholder="-"><input type="time" data-k="c_ac_t"></div>
+<label class="f" for="b_notes">Which circuit made the difference?</label>
+<textarea id="b_notes" data-k="circuit_notes" placeholder="e.g. Water heating - day total fell from 29 to 9 kWh"></textarea>
+</div>
+
+<div class="card s3">
+<div class="num" style="background:#0f766e">3</div>
+<h2>Check the usual suspects</h2>
+<p class="lead">A 0.7 kW load is not a phone charger. Tick anything that is warm, humming, or on when it should not be.</p>
+<label class="opt"><input type="checkbox" data-k="s_tank"><span><b>Hot water cylinder / immersion</b><br><span style="font-size:14px;color:#6b7280">Hot when no one has used hot water for hours</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_ufh"><span><b>Underfloor heating</b><br><span style="font-size:14px;color:#6b7280">Usually the bathroom, thermostat failed</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_ac"><span><b>Air conditioning</b><br><span style="font-size:14px;color:#6b7280">Running permanently or in dehumidify</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_towel"><span><b>Heated towel rail</b><br><span style="font-size:14px;color:#6b7280">No timer fitted</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_hiu"><span><b>Heat interface unit (HIU)</b><br><span style="font-size:14px;color:#6b7280">Cupboard box with pumps, common in towers</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_fridge"><span><b>Second fridge or freezer</b><br><span style="font-size:14px;color:#6b7280">Chest freezer, wine cooler, dehumidifier</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_pump"><span><b>Pump, softener or ventilation</b><br><span style="font-size:14px;color:#6b7280">Never switches off</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_pc"><span><b>Desktop PC or home server</b><br><span style="font-size:14px;color:#6b7280">Left on 24/7</span></span></label>
+<label class="f" for="c_found">Culprit found?</label>
+<textarea id="c_found" data-k="culprit" placeholder="What it was, or what you ruled out"></textarea>
+</div>
+
+<div class="card s4">
+<div class="num" style="background:#1d4ed8">4</div>
+<h2>Is that meter really yours?</h2>
+<p class="lead">In tower blocks meters get mis-labelled. Check the serial on the physical meter matches your bill.</p>
+<label class="f" for="d_serial">Serial on the meter itself</label>
+<input id="d_serial" data-k="seen_serial" type="text" placeholder="Type what you can read">
+<label class="f">Does it match your bill?</label>
+<label class="opt" id="optMatch"><input type="radio" name="mm" data-k="meter_match" value="yes"><span><b>Yes, it matches</b></span></label>
+<label class="opt" id="optNoMatch"><input type="radio" name="mm" data-k="meter_match" value="no"><span><b>No, it is different</b><br><span style="font-size:14px;color:#6b7280">Stop and escalate before anything else</span></span></label>
+<label class="opt"><input type="checkbox" data-k="meter_photo"><span><b>I photographed the meter label</b></span></label>
+<label class="opt"><input type="checkbox" data-k="asked_bm"><span><b>I asked building management about communal supplies</b></span></label>
+</div>
+
+<div class="card s5">
+<div class="num" style="background:#7c3aed">5</div>
+<h2>Send it to Octopus</h2>
+<p class="lead">Built from what you have typed above. Nothing leaves your phone until you press send.</p>
+<div class="pre" id="preview">Fill in the steps above and your email appears here.</div>
+<button class="purple" id="btnMail">Open in Mail</button>
+<button id="btnCopy">Copy the email</button>
+<div class="box warn"><b>Not sorted after 8 weeks?</b> Escalate free to the Energy Ombudsman at ombudsman-services.org.</div>
+</div>
+
+<div class="card">
+<h2>Reading your results</h2>
+<table class="tbl">
+<tbody><tr><th>What you saw</th><th>What it means</th></tr>
+<tr><td>Zero during switch-off</td><td>Inside your flat. Find the circuit, then the appliance.</td></tr>
+<tr><td>No change during switch-off</td><td>Not your flat. Meter, wiring or mis-assignment. Escalate.</td></tr>
+<tr><td>Dropped when one breaker went off</td><td>That circuit. Step 3 narrows the appliance.</td></tr>
+<tr><td>Serial does not match</td><td>Wrong meter or supply point. Escalate first.</td></tr>
+</tbody></table>
+</div>
+
+<div class="card">
+<h2>Safety</h2>
+<ul class="ticks">
+<li>Only ever flip breaker switches. Never open the consumer unit.</li>
+<li>Half-hourly data can take 24 to 48 hours to appear in the app.</li>
+<li>Do not run the switch-off test in the evening peak.</li>
+<li>Hold off choosing the 18-month fix until Steps 1 and 4 are done.</li>
+</ul>
+<button class="ghost" id="btnReset">Clear everything and start again</button>
+</div>
+
+<footer>Phantom Load Hunt · your answers are stored only on this device<br>Tip: tap Share, then Add to Home Screen</footer>
+</main>
+
+<script>
+var KEY='phantomHunt.v1';
+var fields=[].slice.call(document.querySelectorAll('[data-k]'));
+function grab(){var o={};fields.forEach(function(el){if(el.type==='radio'){if(el.checked)o[el.dataset.k]=el.value;}else if(el.type==='checkbox'){o[el.dataset.k]=el.checked;}else{o[el.dataset.k]=el.value;}});return o;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(grab()));}catch(e){}paint();}
+function load(){var raw=null;try{raw=localStorage.getItem(KEY);}catch(e){}if(!raw)return;var o;try{o=JSON.parse(raw);}catch(e){return;}
+fields.forEach(function(el){var v=o[el.dataset.k];if(v===undefined)return;if(el.type==='radio'){el.checked=(el.value===v);}else if(el.type==='checkbox'){el.checked=!!v;}else{el.value=v;}});paint();}
+function v(k){var el=fields.filter(function(f){return f.dataset.k===k;})[0];if(!el)return '';return el.value||'';}
+function chk(k){var el=fields.filter(function(f){return f.dataset.k===k;})[0];return !!(el&&el.checked);}
+function paint(){
+ var filled=0,total=0;
+ fields.forEach(function(el){total++;if(el.type==='radio'){if(el.checked)filled++;}else if(el.type==='checkbox'){if(el.checked)filled++;}else{if((el.value||'').trim()!=='')filled++;}});
+ var pct=total?Math.round(filled/total*100):0;
+ document.getElementById('fill').style.width=pct+'%';
+ document.getElementById('status').textContent = pct===0 ? 'Ready' : (pct===100 ? 'All done' : pct+'% complete, saved on this phone');
+ var z=document.querySelector('[data-k=result_kind][value=zero]');
+ var s=document.querySelector('[data-k=result_kind][value=same]');
+ document.getElementById('optZero').className='opt'+(z&&z.checked?' on':'');
+ document.getElementById('optSame').className='opt'+(s&&s.checked?' on bad':'');
+ var my=document.querySelector('[data-k=meter_match][value=yes]');
+ var mn=document.querySelector('[data-k=meter_match][value=no]');
+ document.getElementById('optMatch').className='opt'+(my&&my.checked?' on':'');
+ document.getElementById('optNoMatch').className='opt'+(mn&&mn.checked?' on bad':'');
+ buildMail();
+}
+function line(a,b){return (b&&String(b).trim()!=='')?a+': '+b+'\n':'';}
+function suspects(){var names=[[ 's_tank','hot water cylinder or immersion heater'],['s_ufh','underfloor heating'],['s_ac','air conditioning'],['s_towel','heated towel rail'],['s_hiu','heat interface unit'],['s_fridge','second fridge or freezer'],['s_pump','pump, softener or ventilation'],['s_pc','desktop PC or server']];var out=names.filter(function(n){return chk(n[0]);}).map(function(n){return '- '+n[1];});return out.join('\n');}
+function buildMail(){
+ var kind='';var z=document.querySelector('[data-k=result_kind][value=zero]');var s=document.querySelector('[data-k=result_kind][value=same]');
+ if(z&&z.checked)kind='I switched off the consumer unit main switch and my half-hourly readings dropped to zero, so the load is inside my flat.';
+ if(s&&s.checked)kind='I switched off the consumer unit main switch for one hour and the meter was STILL recording consumption, so the load does not appear to be inside my flat.';
+ var t='Subject: Unexplained baseload of 0.65 to 1.1 kW - account '+(v('acct')||'[account]')+'\n\n';
+ t+='Hello,\n\n';
+ t+='I would like your help investigating unusually high electricity consumption at '+(v('addr')||'[address]')+'.\n\n';
+ t+=line('Account',v('acct'))+line('Meter serial',v('meter'))+line('Meter serial seen on the physical meter',v('seen_serial'));
+ t+='\nMy half-hourly smart data shows a constant draw of 0.65 to 1.1 kW overnight while the property is occupied only by a sleeping family, around 0.5 to 1.1 kWh in every half hour between 00:00 and 06:00. My assessed annual use is 10,575 kWh for a flat with no electric heating.\n\n';
+ t+='Daily totals recorded: 15 Jan 2026 20.6 kWh, 15 Jul 2026 31.5 kWh, 15 Sep 2026 29.6 kWh, 30 Nov 2026 29.3 kWh, 15 Sep 2025 26.4 kWh. Summer use is higher than winter, so this does not appear to be heating.\n\n';
+ if(kind)t+='Isolation test on '+(v('off_date')||'[date]')+' from '+(v('off_start')||'[time]')+' to '+(v('off_end')||'[time]')+': '+kind+(v('off_kwh')?' Reading during the test was '+v('off_kwh')+' kWh per half hour.':'')+(chk('off_photo')?' I have photos of the switch in the off position.':'')+'\n\n';
+ if(v('circuit_notes'))t+='Circuit testing: '+v('circuit_notes')+'\n\n';
+ var sp=suspects();if(sp)t+='I have reviewed likely sources and would flag:\n'+sp+'\n\n';
+ if(v('culprit'))t+='What I found: '+v('culprit')+'\n\n';
+ var mn2=document.querySelector('[data-k=meter_match][value=no]');
+ if(mn2&&mn2.checked)t+='IMPORTANT: the serial on the physical meter does not match the serial on my bill. Please confirm which supply point is registered to my flat.\n\n';
+ if(v('seen_serial'))t+='Serial read from the meter: '+v('seen_serial')+'\n\n';
+ t+='Please could you:\n1. Confirm the meter and supply point are correctly registered to my flat.\n2. Check for cross-wiring or mis-assignment affecting my meter.\n3. Arrange a meter accuracy test if appropriate.\n\nI would like this logged as a formal complaint.\n\nThank you,\n'+(v('name')||'[your name]');
+ document.getElementById('preview').textContent=t;
+ return t;
+}
+fields.forEach(function(el){el.addEventListener('input',save);el.addEventListener('change',save);});
+document.getElementById('btnCopy').addEventListener('click',function(){var t=buildMail();var b=this;
+ function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy the email';},1600);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback(t,done);});}else{fallback(t,done);}
+ function fallback(txt,cb){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){alert('Select the text above and copy manually');}document.body.removeChild(ta);}
+});
+document.getElementById('btnMail').addEventListener('click',function(){var t=buildMail();var i=t.indexOf('\n');var subj=t.slice(t.indexOf(': ')+2,i);var body=t.slice(i+1);location.href='mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);});
+document.getElementById('btnReset').addEventListener('click',function(){if(confirm('Clear all your answers on this phone?')){try{localStorage.removeItem(KEY);}catch(e){}fields.forEach(function(el){if(el.type==='checkbox'||el.type==='radio'){el.checked=false;}else{el.value='';}});paint();}});
+load();
+</script></body></html>
