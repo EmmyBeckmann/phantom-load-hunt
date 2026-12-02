@@ -50,6 +50,10 @@ ul.ticks{list-style:none;padding:0;margin:8px 0}
 ul.ticks li{background:#f8fafc;border-radius:12px;padding:11px 12px 11px 38px;margin:7px 0;position:relative;font-size:15px}
 ul.ticks li:before{content:"\2713";position:absolute;left:12px;top:8px;color:#0f766e;font-weight:800}
 footer{text-align:center;color:#9ca3af;font-size:12.5px;padding:18px 16px 34px;line-height:1.5}
+.night-box{background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:14px;margin:14px 0}
+.night-box h3{margin:0 0 8px;font-size:17px;color:#92400e}
+.night-box ul{margin:0;padding-left:20px;font-size:15px}
+.night-box li{margin:4px 0}
 </style></head><body>
 <div id="bar"><div id="fill" style="width: 0%;"></div></div>
 <header><div class="wrap">
@@ -59,6 +63,12 @@ footer{text-align:center;color:#9ca3af;font-size:12.5px;padding:18px 16px 34px;l
 </div></header>
 
 <main class="wrap">
+
+<div class="card" style="border-top: 6px solid #be123c; background: #fef2f2;">
+  <h2 style="color:#be123c">Tariff Deadline: 31 December 2026</h2>
+  <p class="lead" style="color:#7f1d1d"><b>Ofgem's price cap rises on 1 January 2027.</b> You must fix your tariff before midnight on 31 December 2026 to avoid the 26% increase.</p>
+  <div class="box bad" style="background:#fff; border-color:#fecaca;"><b>Do not wait for the 20-day circuit test to finish before fixing your tariff.</b> Fix your tariff first to beat the 1 January deadline, then complete the circuit investigation in January at your new rate.</div>
+</div>
 
 <div class="card">
 <h2>My details</h2>
@@ -76,7 +86,7 @@ footer{text-align:center;color:#9ca3af;font-size:12.5px;padding:18px 16px 34px;l
 <div class="card s1">
 <div class="num" style="background:#be123c">1</div>
 <h2>The Big Switch-Off Test</h2>
-<p class="lead">Flick the <b>main switch</b> on your consumer unit to OFF for one hour. Note the times now, then fill in the result 24 to 48 hours later.</p>
+<p class="lead">Do this <b>late at night once everyone is asleep</b> (e.g. 1:00 AM to 2:00 AM). Flick the <b>main switch</b> on your consumer unit to OFF for one hour. Note the times now, then fill in the result 24 to 48 hours later.</p>
 <label class="f" for="a_date">Date of test</label>
 <input id="a_date" data-k="off_date" type="date">
 <div class="row2">
@@ -95,32 +105,45 @@ footer{text-align:center;color:#9ca3af;font-size:12.5px;padding:18px 16px 34px;l
 <div class="box bad"><b>No change</b> → not your appliances. Screenshot it and jump to Step 5.</div>
 </div>
 
-<div class="card s2">
+<div class="card s2" id="step2Card" style="display:none;">
 <div class="num" style="background:#b45309">2</div>
-<h2>One circuit at a time</h2>
-<p class="lead">Switch off a single breaker for 45 minutes, then check that day's total. The circuit that removes about 15 to 20 kWh is your culprit.</p>
-<div class="circuit"><span>Circuit</span><span style="font-size:11px;color:#6b7280;text-align:center">Day kWh</span><span style="font-size:11px;color:#6b7280;text-align:center">Off at</span></div>
-<div class="circuit"><span>Water heating</span><input type="number" step="0.1" inputmode="decimal" data-k="c_water_kwh" placeholder="-"><input type="time" data-k="c_water_t"></div>
-<div class="circuit"><span>Heating / underfloor</span><input type="number" step="0.1" inputmode="decimal" data-k="c_heat_kwh" placeholder="-"><input type="time" data-k="c_heat_t"></div>
-<div class="circuit"><span>Sockets (kitchen)</span><input type="number" step="0.1" inputmode="decimal" data-k="c_kit_kwh" placeholder="-"><input type="time" data-k="c_kit_t"></div>
-<div class="circuit"><span>Sockets (other)</span><input type="number" step="0.1" inputmode="decimal" data-k="c_rest_kwh" placeholder="-"><input type="time" data-k="c_rest_t"></div>
-<div class="circuit"><span>Air con / cooling</span><input type="number" step="0.1" inputmode="decimal" data-k="c_ac_kwh" placeholder="-"><input type="time" data-k="c_ac_t"></div>
-<label class="f" for="b_notes">Which circuit made the difference?</label>
-<textarea id="b_notes" data-k="circuit_notes" placeholder="e.g. Water heating - day total fell from 29 to 9 kWh"></textarea>
+<h2>The Circuit Ladder (5 Nights)</h2>
+<p class="lead">With 20 circuits, we test <b>4 circuits per night</b> for 5 nights. Each night, flip 4 breakers OFF for 45 minutes, then check the day's total kWh in the Octopus app the next morning.</p>
+<div class="hint"><b>How to do it:</b><br>1. Go to your consumer unit.<br>2. Switch OFF the 4 circuits listed in "Tonight's Job" below.<br>3. Wait 45 minutes.<br>4. Switch them back ON.<br>5. The next morning, check the total kWh for yesterday in the Octopus app and type it into the table.</div>
+
+<div class="night-box">
+<h3>Tonight's Job</h3>
+<p style="margin:0 0 8px;font-size:14px;color:#4b5563">Select which night you are on:</p>
+<select id="nightSelect" data-k="current_night" style="width:100%;padding:12px;border-radius:12px;border:2px solid #e5e7eb;font-size:16px;margin-bottom:10px;">
+<option value="1">Night 1 (Circuits 1 to 4)</option>
+<option value="2">Night 2 (Circuits 5 to 8)</option>
+<option value="3">Night 3 (Circuits 9 to 12)</option>
+<option value="4">Night 4 (Circuits 13 to 16)</option>
+<option value="5">Night 5 (Circuits 17 to 20)</option>
+</select>
+<div id="nightInstructions"></div>
 </div>
 
-<div class="card s3">
+<label class="f">Enter the total daily kWh for each night</label>
+<div class="circuit"><span>Night 1 kWh</span><input type="number" step="0.1" inputmode="decimal" data-k="n1_kwh" placeholder="-"></div>
+<div class="circuit"><span>Night 2 kWh</span><input type="number" step="0.1" inputmode="decimal" data-k="n2_kwh" placeholder="-"></div>
+<div class="circuit"><span>Night 3 kWh</span><input type="number" step="0.1" inputmode="decimal" data-k="n3_kwh" placeholder="-"></div>
+<div class="circuit"><span>Night 4 kWh</span><input type="number" step="0.1" inputmode="decimal" data-k="n4_kwh" placeholder="-"></div>
+<div class="circuit"><span>Night 5 kWh</span><input type="number" step="0.1" inputmode="decimal" data-k="n5_kwh" placeholder="-"></div>
+<div class="box good" id="resultBox" style="display:none;"></div>
+<label class="f" for="b_notes">Which circuit made the difference?</label>
+<textarea id="b_notes" data-k="circuit_notes" placeholder="e.g. Night 2 dropped the total from 29 to 9 kWh"></textarea>
+</div>
+
+<div class="card s3" id="step3Card" style="display:none;">
 <div class="num" style="background:#0f766e">3</div>
 <h2>Check the usual suspects</h2>
-<p class="lead">A 0.7 kW load is not a phone charger. Tick anything that is warm, humming, or on when it should not be.</p>
-<label class="opt"><input type="checkbox" data-k="s_tank"><span><b>Hot water cylinder / immersion</b><br><span style="font-size:14px;color:#6b7280">Hot when no one has used hot water for hours</span></span></label>
-<label class="opt"><input type="checkbox" data-k="s_ufh"><span><b>Underfloor heating</b><br><span style="font-size:14px;color:#6b7280">Usually the bathroom, thermostat failed</span></span></label>
-<label class="opt"><input type="checkbox" data-k="s_ac"><span><b>Air conditioning</b><br><span style="font-size:14px;color:#6b7280">Running permanently or in dehumidify</span></span></label>
-<label class="opt"><input type="checkbox" data-k="s_towel"><span><b>Heated towel rail</b><br><span style="font-size:14px;color:#6b7280">No timer fitted</span></span></label>
-<label class="opt"><input type="checkbox" data-k="s_hiu"><span><b>Heat interface unit (HIU)</b><br><span style="font-size:14px;color:#6b7280">Cupboard box with pumps, common in towers</span></span></label>
+<p class="lead">Since you have Communal Energy only (no immersion, HIU, AC, or towel rail), tick anything that is warm, humming, or on when it should not be.</p>
 <label class="opt"><input type="checkbox" data-k="s_fridge"><span><b>Second fridge or freezer</b><br><span style="font-size:14px;color:#6b7280">Chest freezer, wine cooler, dehumidifier</span></span></label>
-<label class="opt"><input type="checkbox" data-k="s_pump"><span><b>Pump, softener or ventilation</b><br><span style="font-size:14px;color:#6b7280">Never switches off</span></span></label>
-<label class="opt"><input type="checkbox" data-k="s_pc"><span><b>Desktop PC or home server</b><br><span style="font-size:14px;color:#6b7280">Left on 24/7</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_pc"><span><b>Desktop PC or home server</b><br><span style="font-size:14px;color:#6b7280">Left on 24/7, gaming PC, crypto miner</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_aquarium"><span><b>Aquarium / pet heating mat</b><br><span style="font-size:14px;color:#6b7280">Heater and pump running constantly</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_sauna"><span><b>Sauna or steam generator</b><br><span style="font-size:14px;color:#6b7280">In-flat unit stuck on</span></span></label>
+<label class="opt"><input type="checkbox" data-k="s_faulty"><span><b>Faulty wiring or damaged appliance</b><br><span style="font-size:14px;color:#6b7280">Hot plug, burning smell, flickering lights</span></span></label>
 <label class="f" for="c_found">Culprit found?</label>
 <textarea id="c_found" data-k="culprit" placeholder="What it was, or what you ruled out"></textarea>
 </div>
@@ -164,8 +187,8 @@ footer{text-align:center;color:#9ca3af;font-size:12.5px;padding:18px 16px 34px;l
 <ul class="ticks">
 <li>Only ever flip breaker switches. Never open the consumer unit.</li>
 <li>Half-hourly data can take 24 to 48 hours to appear in the app.</li>
-<li>Do not run the switch-off test in the evening peak.</li>
-<li>Hold off choosing the 18-month fix until Steps 1 and 4 are done.</li>
+<li>Do the switch-off test late at night once everyone is asleep.</li>
+<li>Fix your tariff before 31 December 2026 to beat the price cap rise.</li>
 </ul>
 <button class="ghost" id="btnReset">Clear everything and start again</button>
 </div>
@@ -174,7 +197,7 @@ footer{text-align:center;color:#9ca3af;font-size:12.5px;padding:18px 16px 34px;l
 </main>
 
 <script>
-var KEY='phantomHunt.v1';
+var KEY='phantomHunt.v2';
 var fields=[].slice.call(document.querySelectorAll('[data-k]'));
 function grab(){var o={};fields.forEach(function(el){if(el.type==='radio'){if(el.checked)o[el.dataset.k]=el.value;}else if(el.type==='checkbox'){o[el.dataset.k]=el.checked;}else{o[el.dataset.k]=el.value;}});return o;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(grab()));}catch(e){}paint();}
@@ -192,6 +215,45 @@ function paint(){
  var s=document.querySelector('[data-k=result_kind][value=same]');
  document.getElementById('optZero').className='opt'+(z&&z.checked?' on':'');
  document.getElementById('optSame').className='opt'+(s&&s.checked?' on bad':'');
+ 
+ // Toggle Step 2 and 3
+ var step2 = document.getElementById('step2Card');
+ var step3 = document.getElementById('step3Card');
+ if(z && z.checked){
+   step2.style.display='block';
+   step3.style.display='block';
+ } else {
+   step2.style.display='none';
+   step3.style.display='none';
+ }
+ 
+ // Update Night Instructions
+ var night = v('current_night') || '1';
+ var n = parseInt(night);
+ var start = (n-1)*4 + 1;
+ var end = n*4;
+ document.getElementById('nightInstructions').innerHTML = '<ul><li>Switch <b>OFF</b> circuits <b>'+start+' to '+end+'</b>.</li><li>Wait <b>45 minutes</b>.</li><li>Switch them <b>ON</b> again.</li></ul>';
+ 
+ // Calculate result
+ var kwhs = [v('n1_kwh'), v('n2_kwh'), v('n3_kwh'), v('n4_kwh'), v('n5_kwh')];
+ var resBox = document.getElementById('resultBox');
+ var validKwhs = kwhs.map(Number).filter(x => !isNaN(x) && x > 0);
+ if(validKwhs.length >= 2){
+   resBox.style.display='block';
+   var min = Math.min(...validKwhs);
+   var max = Math.max(...validKwhs);
+   var diff = max - min;
+   if(diff > 5){
+     resBox.className = 'box good';
+     resBox.innerHTML = '<b>Big drop detected!</b> The night with '+min+' kWh is your culprit circuit group (Circuits '+((validKwhs.indexOf(min))*4+1)+' to '+((validKwhs.indexOf(min))*4+4)+'). Go to Step 3.';
+   } else {
+     resBox.className = 'box warn';
+     resBox.innerHTML = 'The daily totals are very similar. The load might be spread across multiple circuits, or it is something that stays on all the time.';
+   }
+ } else {
+   resBox.style.display='none';
+ }
+
  var my=document.querySelector('[data-k=meter_match][value=yes]');
  var mn=document.querySelector('[data-k=meter_match][value=no]');
  document.getElementById('optMatch').className='opt'+(my&&my.checked?' on':'');
@@ -199,7 +261,7 @@ function paint(){
  buildMail();
 }
 function line(a,b){return (b&&String(b).trim()!=='')?a+': '+b+'\n':'';}
-function suspects(){var names=[[ 's_tank','hot water cylinder or immersion heater'],['s_ufh','underfloor heating'],['s_ac','air conditioning'],['s_towel','heated towel rail'],['s_hiu','heat interface unit'],['s_fridge','second fridge or freezer'],['s_pump','pump, softener or ventilation'],['s_pc','desktop PC or server']];var out=names.filter(function(n){return chk(n[0]);}).map(function(n){return '- '+n[1];});return out.join('\n');}
+function suspects(){var names=[[ 's_fridge','second fridge or freezer'],['s_pc','desktop PC or server'],['s_aquarium','aquarium or pet heating mat'],['s_sauna','sauna or steam generator'],['s_faulty','faulty wiring or damaged appliance']];var out=names.filter(function(n){return chk(n[0]);}).map(function(n){return '- '+n[1];});return out.join('\n');}
 function buildMail(){
  var kind='';var z=document.querySelector('[data-k=result_kind][value=zero]');var s=document.querySelector('[data-k=result_kind][value=same]');
  if(z&&z.checked)kind='I switched off the consumer unit main switch and my half-hourly readings dropped to zero, so the load is inside my flat.';
